@@ -1,0 +1,11 @@
+/* Moonlight Time Exchange: page styles.
+   Colours: Paper #ECE8DD, Night #1C2A52, Violet #8549C2 (Lilac and Acid are never used on Paper).
+   Type: MTE Moonlight (titles, capitals only) and IBM Plex Sans (text). */
+
+@font-face{font-family:"MTE Moonlight";src:url(../assets/fonts/MTEMoonlight-Solid.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"MTE Moonlight Contour";src:url(../assets/fonts/MTEMoonlight-Contour.woff2) format("woff2");font-display:swap}
+body{margin:0;background:#ECE8DD}
+a{color:#8549C2}a:hover{color:#1C2A52}
+.btn:hover{background:#1C2A52 !important}
+.nav a{text-decoration:none}
+@media (max-width:720px){.hide-sm{display:none !important}}
