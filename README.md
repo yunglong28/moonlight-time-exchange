@@ -20,6 +20,12 @@ moonlight-time-exchange/
     └── posters/            the 17 posters (640 × 800 JPG)
 ```
 
+## How the code is organised
+
+- **`index.html`**: semantic HTML (`header`, `main`, one `section` per part, `time` for dates, `dl` for the card fields), no inline styles. Classes follow a block / element pattern: `.programme__item`, `.member-card__stamp`.
+- **`css/style.css`**: design tokens first (colours, type scale, spacing as CSS custom properties), then base, layout and one block per section. Sizes scale with `clamp()` between phone and desktop; focus states and reduced motion are handled.
+- **`js/moonlight-orbit.js`**: an ES module with no dependencies. Parameters at the top, the three shader passes (ink, blur, lines) as named strings, then the renderer and the playback (pauses off screen and in background tabs, respects reduced motion, falls back to the still image without WebGL2).
+
 ## How to change things
 
 Open `index.html` in a text editor. Each section starts with a comment in capitals (`HEADER`, `HERO`, `TRANSMEDIALE 2027`, `HOW IT WORKS`, `MEMBERSHIP`, `POSTERS`, `THE LAB`), so search for the name of the section.

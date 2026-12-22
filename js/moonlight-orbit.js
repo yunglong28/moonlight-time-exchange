@@ -1,210 +1,339 @@
-// Moonlight Time Exchange: the orbit in the hero.
-// The orbit of the logo turns whole around the Earth, one turn every two
-// minutes, while its plane tips slightly. Each frame is drawn on the GPU
-// (WebGL2) from assets/orbit/orbit-field.png, the distance field of the orbit,
-// and passed through the same contour press as the still logo. Without WebGL2,
-// or with reduced motion requested, the still image stays on screen.
+/**
+ * Moonlight Time Exchange — the turning orbit in the hero.
+ *
+ * The orbit of the logo turns whole around the Earth (one turn every two
+ * minutes) while its plane tips slightly and back. Every frame is drawn on the
+ * GPU with WebGL2 and goes through the same "contour press" as the still logo:
+ *
+ *   1. ink    the orbit's ink, read from a signed distance field
+ *             (assets/orbit/orbit-field.png) turned and tipped around the Earth
+ *   2. blur   two separable Gaussian passes, as the press softens its image
+ *   3. lines  the softened ink's three levels (0.25, 0.5, 0.75) drawn as lines
+ *
+ * The still image (assets/images/orbit-still.png) is the first frame. It stays
+ * on screen without WebGL2, while the field loads, and when the visitor asks
+ * for reduced motion.
+ */
 
-class MoonlightMark {
+/* ---------- Parameters ---------- */
 
-// The mark, live. The orbit of the logo turns whole around the Earth, one
-// turn in two minutes, while its plane tips a little and back; every frame it
-// goes through the press on the GPU (two blurs and three levels drawn as
-// lines). The orbit sits above the wordmark and never crosses it.
-makeGL(canvas, P, imgs) {
-  const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false, alpha: true });
-  if (!gl) return null;
-  const half = gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float');
-  const VS = `#version 300 es
-in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
-  const HEAD = `#version 300 es
-precision highp float; out vec4 o; uniform vec2 res;`;
-  const MASK = HEAD + `
-uniform sampler2D fld, grn, ko; uniform float t, s, devU, rigid, rot, koK;
-uniform vec4 plate; uniform vec2 earth; uniform float ks, U;
-uniform vec2 c; uniform vec4 box; uniform float FAR, STEP, HOLD, SOFT, ER;
-vec2 uvOf(vec2 q){ return (q - box.xy) / box.zw; }
-float rd(sampler2D T, vec2 q, int ch, float cv){ vec2 u = uvOf(q); if (any(lessThan(u, vec2(0.))) || any(greaterThan(u, vec2(1.)))) return cv; vec4 v = texture(T, u); return ch == 0 ? v.r : v.g; }
-vec2 turn(vec2 q, float deg){ float a = radians(deg); vec2 d = q - c; d.y /= s; return c + vec2(-sin(a) * d.y + cos(a) * d.x, cos(a) * d.y + sin(a) * d.x); }
-float sdf(vec2 q){ return (rd(fld, q, 0, 1.) - .5) * 2. * FAR; }
-float band(vec2 q){ return rd(fld, q, 1, 0.); }
-void main(){
-  vec2 f = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
-  vec2 pl = plate.xy + f / res * plate.zw;
-  vec2 q = c + (pl - earth) / ks;
-  if (rigid > .5) {
-    float F0 = sdf(turn(q, rot));
-    if (distance(q, c) < ER) F0 = sdf(q);
-    float ink0 = clamp(.5 - F0 * U * devU, 0., 1.) * (1. - koK * texture(ko, f / res).r);
-    o = vec4(ink0, 0., 0., 1.); return;
-  }
-  float a = -t * STEP, b = (1. - t) * STEP;
-  vec2 qa = turn(q, a), qb = turn(q, b);
-  float others = 0.;
-  for (int j = -3; j <= 0; j++) others = max(others, step(.5, band(turn(q, float(j) * STEP - t * STEP))));
-  float born = clamp(step(.5, band(qb)) - others, 0., 1.);
-  float dying = clamp(step(.5, band(turn(q, -4. * STEP - t * STEP))) - others, 0., 1.);
-  float m = t * (1. - dying) * (1. - born) + born;
-  float fade = t * t * (3. - 2. * t);
-  float hb = clamp((rd(grn, qb, 0, 1.) - fade) / SOFT + .5, 0., 1.);
-  float hd = clamp((fade - rd(grn, qa, 0, 0.)) / SOFT + .5, 0., 1.);
-  float F = (1. - m) * sdf(qa) + m * sdf(qb) + HOLD * (born * hb + dying * hd);
-  if (distance(q, c) < ER) F = sdf(q);
-  float ink = clamp(.5 - F * U * devU, 0., 1.);
-  ink *= 1. - koK * texture(ko, f / res).r;
-  o = vec4(ink, 0., 0., 1.);
-}`;
-  const BLUR = HEAD + `
-uniform sampler2D src; uniform vec2 dir; uniform float sig;
-void main(){
-  vec2 uv = gl_FragCoord.xy / res; float acc = 0., wsum = 0.;
-  int r = int(ceil(sig * 3.));
-  for (int i = -64; i <= 64; i++) { if (i < -r || i > r) continue; float w = exp(-float(i * i) / (2. * sig * sig)); acc += texture(src, uv + dir * float(i) / res).r * w; wsum += w; }
-  o = vec4(acc / wsum, 0., 0., 1.);
-}`;
-  const LINES = HEAD + `
-uniform sampler2D src; uniform float lw; uniform vec3 ink;
-float v(vec2 d){ return texture(src, (gl_FragCoord.xy + d) / res).r; }
-void main(){
-  float c0 = v(vec2(0.));
-  vec2 g = vec2(v(vec2(1., 0.)) - v(vec2(-1., 0.)), v(vec2(0., 1.)) - v(vec2(0., -1.))) * .5;
-  float gl = max(length(g), 1e-5), a = 0.;
-  for (int k = 1; k <= 3; k++) { float L = float(k) * .25; a = max(a, clamp(lw * .5 + .5 - abs(c0 - L) / gl, 0., 1.)); }
-  o = vec4(ink * a, a);
-}`;
-  const prog = (fs) => {
-    const p = gl.createProgram();
-    for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
-      const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
-      gl.attachShader(p, sh);
-    }
-    gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-    for (let i = 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); }
-    return { p, u };
-  };
-  const pm = prog(MASK), pb = prog(BLUR), pl = prog(LINES);
-  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const tex = (img, linear) => {
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    const f = linear ? gl.LINEAR : gl.NEAREST;
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return t;
-  };
-  const tF = tex(imgs.field, true), tG = tex(imgs.grain, true), tK = tex(imgs.keepout, true);
-  let W = 0, H = 0, fb = [];
-  const target = () => {
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-    if (half) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, W, H, 0, gl.RED, gl.HALF_FLOAT, null);
-    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-    return { t, f };
-  };
-  const size = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.round(canvas.clientWidth * dpr)), h = Math.max(1, Math.round(canvas.clientHeight * dpr));
-    if (w === W && h === H) return;
-    W = w; H = h; canvas.width = W; canvas.height = H;
-    for (const x of fb) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); }
-    fb = [target(), target()];
-  };
-  const bindTex = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); };
-  const draw = (phase, opt) => {
-    opt = opt || {};
-    size();
-    const t = ((phase % 1) + 1) % 1, devU = W / P.plate[2];
-    const tn = opt.nodT == null ? t : opt.nodT;
-    const s = 1 - P.nod * (1 - Math.cos(2 * Math.PI * tn)) / 2;
-    gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
-    // 1: ink
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb[0].f); gl.useProgram(pm.p); const u = pm.u;
-    bindTex(0, tF); bindTex(1, tG); bindTex(2, tK);
-    gl.uniform1i(u.fld, 0); gl.uniform1i(u.grn, 1); gl.uniform1i(u.ko, 2);
-    gl.uniform2f(u.res, W, H); gl.uniform1f(u.t, t); gl.uniform1f(u.s, s); gl.uniform1f(u.devU, devU);
-    gl.uniform4f(u.plate, ...P.plate); gl.uniform2f(u.earth, ...P.earth); gl.uniform1f(u.ks, P.ks); gl.uniform1f(u.U, P.ks / P.k);
-    gl.uniform2f(u.c, ...P.src_c); gl.uniform4f(u.box, ...P.box);
-    gl.uniform1f(u.rigid, opt.rigid ? 1 : 0); gl.uniform1f(u.rot, opt.rot || 0); gl.uniform1f(u.koK, opt.ko == null ? 1 : opt.ko);
-    gl.uniform1f(u.FAR, P.far); gl.uniform1f(u.STEP, P.step); gl.uniform1f(u.HOLD, P.hold); gl.uniform1f(u.SOFT, P.soft); gl.uniform1f(u.ER, P.earth_r);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    // 2, 3: the press softens it
-    gl.useProgram(pb.p); gl.uniform2f(pb.u.res, W, H); gl.uniform1f(pb.u.sig, P.sigma * devU); gl.uniform1i(pb.u.src, 0);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb[1].f); bindTex(0, fb[0].t); gl.uniform2f(pb.u.dir, 1, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb[0].f); bindTex(0, fb[1].t); gl.uniform2f(pb.u.dir, 0, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    // 4: its levels as lines
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(pl.p);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(pl.u.res, W, H); gl.uniform1i(pl.u.src, 0); bindTex(0, fb[0].t);
-    gl.uniform1f(pl.u.lw, P.lw * devU); gl.uniform3f(pl.u.ink, 0x85 / 255, 0x49 / 255, 0xc2 / 255);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
-  return { draw, lost: () => gl.isContextLost() };
+const FIELD_URL = 'assets/orbit/orbit-field.png';
+const INK = [0x85 / 255, 0x49 / 255, 0xc2 / 255]; // Violet #8549C2
+const MAX_PIXEL_RATIO = 2;
+const FADE_MS = 650;                              // matches the CSS transition
 
-}
-loadImg(src) {
-return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-}
-frame(phase) {
-this.live.draw(0, { rigid: 1, rot: -phase * 360, ko: 0, nodT: (phase * 5) % 1 });
-}
-shouldRun() {
-return this.live && this.ready && !this.reduced && this.inView && !document.hidden;
-}
-update() {
-if (!this.live) return;
-if (this.shouldRun()) {
-if (this.raf) return;
-let last = performance.now();
-const tick = (now) => {
-this.phase = (this.phase + (now - last) / 1000 / this.P.seconds) % 1; last = now;
-this.frame(this.phase);
-this.raf = requestAnimationFrame(tick);
+const ORBIT = {
+  secondsPerTurn: 120,
+  tiltsPerTurn: 5,   // the plane tips and returns five times per turn
+  tilt: 0.12,        // deepest tip: the orbit flattens by 12 % in height
+
+  // The field covers the orbit's source diagram (510 × 467 px, padded).
+  // Distances in the field are in "big" px: 9.6 per source px.
+  fieldBox: [0, 0.0976407, 510, 466.804719], // x, y, width, height (source px)
+  earth: [263.408266, 257.022177],            // Earth in source px
+  earthRadius: 24,                            // the Earth does not turn
+  fieldRange: 60,                             // the field holds ±60 big px
+  bigPerSource: 9.6,
+
+  // The canvas shows a 600 × 600 window of the logo grid around the Earth.
+  view: 600,
+  logoPerSource: 1.87899276, // logo grid units per source px
+
+  // The press, in logo grid units.
+  lineWidth: 2.9606,
+  blurSigma: 1.84603,
 };
-this.raf = requestAnimationFrame(tick);
-} else {
-if (this.raf) cancelAnimationFrame(this.raf);
-this.raf = null;
-if (this.reduced) { this.phase = 0; this.frame(0); }
+
+/* ---------- Shaders ---------- */
+
+const VERTEX = `#version 300 es
+in vec2 position;
+void main() { gl_Position = vec4(position, 0.0, 1.0); }`;
+
+const INK_PASS = `#version 300 es
+precision highp float;
+uniform sampler2D field;
+uniform vec2 resolution;   // canvas size, device px
+uniform vec4 fieldBox;     // field rectangle in source px
+uniform vec2 earth;        // centre of rotation, source px
+uniform float sourcePerPixel;
+uniform float bigPerPixel;
+uniform float angle;       // radians
+uniform float squash;      // 1.0 = flat, < 1.0 = tipped
+uniform float fieldRange;
+uniform float earthRadius;
+out vec4 color;
+
+float distanceAt(vec2 p) {
+  vec2 uv = (p - fieldBox.xy) / fieldBox.zw;
+  if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return fieldRange;
+  return (texture(field, uv).r - 0.5) * 2.0 * fieldRange;
 }
+
+void main() {
+  vec2 pixel = vec2(gl_FragCoord.x, resolution.y - gl_FragCoord.y) - resolution * 0.5;
+  vec2 d = pixel * sourcePerPixel;                    // offset from the Earth, source px
+  vec2 p = earth + d;
+  if (length(d) >= earthRadius) {
+    d.y /= squash;                                    // undo the tip
+    float c = cos(angle), s = sin(angle);
+    p = earth + vec2(c * d.x - s * d.y, s * d.x + c * d.y);
+  }
+  float ink = clamp(0.5 - distanceAt(p) / bigPerPixel, 0.0, 1.0);
+  color = vec4(ink, 0.0, 0.0, 1.0);
+}`;
+
+const BLUR_PASS = `#version 300 es
+precision highp float;
+uniform sampler2D source;
+uniform vec2 resolution;
+uniform vec2 direction;    // (1, 0) or (0, 1)
+uniform float sigma;       // device px
+out vec4 color;
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / resolution;
+  int radius = int(ceil(sigma * 3.0));
+  float sum = 0.0, weights = 0.0;
+  for (int i = -32; i <= 32; i++) {
+    if (abs(i) > radius) continue;
+    float w = exp(-float(i * i) / (2.0 * sigma * sigma));
+    sum += texture(source, uv + direction * float(i) / resolution).r * w;
+    weights += w;
+  }
+  color = vec4(sum / weights, 0.0, 0.0, 1.0);
+}`;
+
+const LINE_PASS = `#version 300 es
+precision highp float;
+uniform sampler2D source;
+uniform vec2 resolution;
+uniform float lineWidth;   // device px
+uniform vec3 ink;
+out vec4 color;
+
+float level(vec2 offset) { return texture(source, (gl_FragCoord.xy + offset) / resolution).r; }
+
+void main() {
+  float v = level(vec2(0.0));
+  vec2 gradient = 0.5 * vec2(level(vec2(1.0, 0.0)) - level(vec2(-1.0, 0.0)),
+                             level(vec2(0.0, 1.0)) - level(vec2(0.0, -1.0)));
+  float slope = max(length(gradient), 1e-5);
+  float alpha = 0.0;
+  for (int k = 1; k <= 3; k++) {
+    float distanceToLine = abs(v - float(k) * 0.25) / slope;   // device px
+    alpha = max(alpha, clamp(lineWidth * 0.5 + 0.5 - distanceToLine, 0.0, 1.0));
+  }
+  color = vec4(ink * alpha, alpha);                            // premultiplied
+}`;
+
+/* ---------- WebGL helpers ---------- */
+
+function compileProgram(gl, fragmentSource) {
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragmentSource]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program, shader);
+  }
+  gl.bindAttribLocation(program, 0, 'position');
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+
+  const uniforms = {};
+  for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
+    const { name } = gl.getActiveUniform(program, i);
+    uniforms[name] = gl.getUniformLocation(program, name);
+  }
+  return { program, uniforms };
 }
-componentDidMount() {
-this.phase = 0; this.inView = true;
-this.P = {"plate": [276.8518, -90.6461, 600, 600], "earth": [576.8518, 209.3539], "ks": 1.87899276, "k": 9.6, "src_c": [263.408266, 257.022177], "box": [0.0, 0.0976407, 510.0, 466.804719], "far": 60.0, "step": 35.4, "nod": 0.12, "hold": 30.0, "soft": 0.04, "earth_r": 24.0, "lw": 2.9606, "sigma": 1.84603, "seconds": 120};
-this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-this.reduced = this.mq.matches;
-this.onMq = () => { this.reduced = this.mq.matches; this.update(); };
-this.mq.addEventListener('change', this.onMq);
-this.onVis = () => this.update();
-document.addEventListener('visibilitychange', this.onVis);
-if (this.canvas && window.IntersectionObserver) {
-this.io = new IntersectionObserver((es) => { this.inView = es[0].isIntersecting; this.update(); });
-this.io.observe(this.canvas);
+
+function createTexture(gl, width, height, source, internalFormat, format, type) {
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  if (source) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, width, height, 0, format, type, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return texture;
 }
-if (this.canvas && window.ResizeObserver) {
-this.ro = new ResizeObserver(() => { if (this.live && !this.raf) this.frame(this.phase); });
-this.ro.observe(this.canvas);
+
+/* ---------- Renderer ---------- */
+
+function createRenderer(canvas, fieldImage) {
+  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
+  if (!gl) return null;
+
+  // Half-float targets keep the blurred ink smooth; 8-bit is the fallback.
+  const halfFloat = gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float');
+  const ink = compileProgram(gl, INK_PASS);
+  const blur = compileProgram(gl, BLUR_PASS);
+  const lines = compileProgram(gl, LINE_PASS);
+
+  // One triangle that covers the whole viewport.
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  const field = createTexture(gl, 0, 0, fieldImage);
+  let width = 0;
+  let height = 0;
+  let targets = [];
+
+  function makeTarget() {
+    const texture = halfFloat
+      ? createTexture(gl, width, height, null, gl.R16F, gl.RED, gl.HALF_FLOAT)
+      : createTexture(gl, width, height, null, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE);
+    const framebuffer = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    return { texture, framebuffer };
+  }
+
+  function resize() {
+    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    const w = Math.max(1, Math.round(canvas.clientWidth * ratio));
+    const h = Math.max(1, Math.round(canvas.clientHeight * ratio));
+    if (w === width && h === height) return;
+    width = canvas.width = w;
+    height = canvas.height = h;
+    for (const t of targets) {
+      gl.deleteTexture(t.texture);
+      gl.deleteFramebuffer(t.framebuffer);
+    }
+    targets = [makeTarget(), makeTarget()];
+  }
+
+  function useTexture(texture) {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+  }
+
+  /** Draws the orbit at `phase` (0 to 1 = one full turn). */
+  function draw(phase) {
+    resize();
+    const pixelsPerUnit = width / ORBIT.view;                    // device px per logo unit
+    const sourcePerPixel = 1 / (pixelsPerUnit * ORBIT.logoPerSource);
+    const tipPhase = (phase * ORBIT.tiltsPerTurn) % 1;
+    const squash = 1 - ORBIT.tilt * (1 - Math.cos(2 * Math.PI * tipPhase)) / 2;
+
+    gl.viewport(0, 0, width, height);
+    gl.disable(gl.BLEND);
+
+    // 1. ink
+    gl.bindFramebuffer(gl.FRAMEBUFFER, targets[0].framebuffer);
+    gl.useProgram(ink.program);
+    useTexture(field);
+    const u = ink.uniforms;
+    gl.uniform1i(u.field, 0);
+    gl.uniform2f(u.resolution, width, height);
+    gl.uniform4f(u.fieldBox, ...ORBIT.fieldBox);
+    gl.uniform2f(u.earth, ...ORBIT.earth);
+    gl.uniform1f(u.sourcePerPixel, sourcePerPixel);
+    gl.uniform1f(u.bigPerPixel, ORBIT.bigPerSource * sourcePerPixel);
+    gl.uniform1f(u.angle, -2 * Math.PI * phase); // negative: the same direction as the previous version
+    gl.uniform1f(u.squash, squash);
+    gl.uniform1f(u.fieldRange, ORBIT.fieldRange);
+    gl.uniform1f(u.earthRadius, ORBIT.earthRadius);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 2. blur, horizontal then vertical
+    gl.useProgram(blur.program);
+    gl.uniform1i(blur.uniforms.source, 0);
+    gl.uniform2f(blur.uniforms.resolution, width, height);
+    gl.uniform1f(blur.uniforms.sigma, ORBIT.blurSigma * pixelsPerUnit);
+    for (const [from, to, direction] of [[0, 1, [1, 0]], [1, 0, [0, 1]]]) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, targets[to].framebuffer);
+      useTexture(targets[from].texture);
+      gl.uniform2f(blur.uniforms.direction, ...direction);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    // 3. lines, onto the visible canvas
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(lines.program);
+    useTexture(targets[0].texture);
+    gl.uniform1i(lines.uniforms.source, 0);
+    gl.uniform2f(lines.uniforms.resolution, width, height);
+    gl.uniform1f(lines.uniforms.lineWidth, ORBIT.lineWidth * pixelsPerUnit);
+    gl.uniform3f(lines.uniforms.ink, ...INK);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  return { draw };
 }
-this.loadImg('assets/orbit/orbit-field.png').then((field) => {
-if (this.gone || !this.canvas) return;
-let live = null;
-try { live = this.makeGL(this.canvas, this.P, { field, grain: field, keepout: field }); } catch (e) { live = null; }
-if (!live) return;
-this.live = live;
-this.frame(0);
-this.canvas.style.opacity = 1;
-// the canvas fades in over the still; the orbit starts once it covers it
-this.fadeT = setTimeout(() => { if (this.gone) return; document.getElementById('mte-still').style.opacity = 0; this.ready = true; this.update(); }, 650);
-}).catch(() => {});
+
+/* ---------- Playback ---------- */
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = src;
+  });
 }
+
+async function start() {
+  const canvas = document.getElementById('orbit-live');
+  const still = document.getElementById('orbit-still');
+  if (!canvas || !still) return;
+
+  const renderer = createRenderer(canvas, await loadImage(FIELD_URL));
+  if (!renderer) return; // no WebGL2: the still image stays
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let phase = 0;
+  let frame = null;
+  let onScreen = true;
+  let ready = false;
+
+  const shouldPlay = () => ready && onScreen && !document.hidden && !reducedMotion.matches;
+
+  function update() {
+    if (shouldPlay()) {
+      if (frame !== null) return;
+      let last = performance.now();
+      const tick = (now) => {
+        phase = (phase + (now - last) / 1000 / ORBIT.secondsPerTurn) % 1;
+        last = now;
+        renderer.draw(phase);
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    } else {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      if (reducedMotion.matches) {
+        phase = 0;
+        renderer.draw(0);
+      }
+    }
+  }
+
+  // Fade the live canvas in over the still, then start turning.
+  renderer.draw(0);
+  canvas.style.opacity = '1';
+  setTimeout(() => {
+    still.style.opacity = '0';
+    ready = true;
+    update();
+  }, FADE_MS);
+
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    update();
+  }).observe(canvas);
+  new ResizeObserver(() => { if (frame === null) renderer.draw(phase); }).observe(canvas);
+  document.addEventListener('visibilitychange', update);
+  reducedMotion.addEventListener('change', update);
 }
-const mark = new MoonlightMark();
-mark.canvas = document.getElementById('mte-canvas');
-mark.componentDidMount();
+
+start().catch(() => { /* keep the still image */ });

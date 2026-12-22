@@ -1,202 +1,214 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moonlight Time Exchange</title>
-<meta name="description" content="Moonlight Time Exchange, the time bank of the Solidarity Economies Lab at transmediale 2027.">
-<link rel="icon" href="assets/images/member-orbit.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonlight Time Exchange</title>
+  <meta name="description" content="Moonlight Time Exchange, the time bank of the Solidarity Economies Lab at transmediale 2027.">
+  <meta name="theme-color" content="#ece8dd">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Moonlight Time Exchange">
+  <meta property="og:description" content="The time bank of the Solidarity Economies Lab at transmediale 2027.">
+  <meta property="og:image" content="https://yunglong28.github.io/moonlight-time-exchange/assets/images/orbit-still.png">
+  <link rel="icon" href="assets/images/member-orbit.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+  <link rel="preload" href="assets/fonts/MTEMoonlight-Solid.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+
+  <script type="module" src="js/moonlight-orbit.js"></script>
 </head>
 <body>
-<div style="background: #ECE8DD; color: #1C2A52; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 18px; line-height: 1.55; min-height: 100vh">
+  <a class="skip-link" href="#main">Skip to content</a>
 
-<!-- ============ HEADER: logo and menu ============ -->
-<header style="max-width: 1280px; margin: 0 auto; padding: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<a href="#top" style="font-family: 'MTE Moonlight', sans-serif; font-size: 20px; letter-spacing: 0.02em; text-decoration: none; color: #8549C2; text-transform: uppercase">MTE</a>
-<nav class="nav" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 15px; font-weight: 500">
-<a href="#festival" class="hide-sm">Programme</a>
-<a href="#how" class="hide-sm">How it works</a>
-<a href="#membership" class="hide-sm">Membership</a>
-<a href="#posters" class="hide-sm">Posters</a>
-<a href="#lab" class="hide-sm">Lab</a>
-<a href="https://time.solidarity.quest/">Wiki ↗</a>
-</nav>
-</header>
+  <!-- ============ HEADER: logo and menu ============ -->
+  <header class="site-header container">
+    <a class="brand" href="#top">MTE</a>
+    <nav class="site-nav" aria-label="Main">
+      <a class="site-nav__section-link" href="#programme">Programme</a>
+      <a class="site-nav__section-link" href="#how">How it works</a>
+      <a class="site-nav__section-link" href="#membership">Membership</a>
+      <a class="site-nav__section-link" href="#posters">Posters</a>
+      <a class="site-nav__section-link" href="#lab">Lab</a>
+      <a href="https://time.solidarity.quest/">Wiki ↗</a>
+    </nav>
+  </header>
 
-<!-- ============ HERO: orbit, wordmark, intro line, wiki button ============ -->
-<section id="top" style="max-width: 1280px; margin: 0 auto; padding: 32px 40px 120px; display: flex; flex-direction: column; align-items: center; gap: 40px; text-align: center">
-<div role="img" aria-label="Moonlight Time Exchange" style="position: relative; width: 100%; max-width: 780px; aspect-ratio: 900 / 910">
-<img id="mte-still" src="assets/images/orbit-still.png" alt="" aria-hidden="true" style="position: absolute; left: 16.6667%; top: 2.1978%; width: 66.6667%; height: 65.9341%; display: block; opacity: 1">
-<canvas id="mte-canvas" aria-hidden="true" style="position: absolute; left: 16.6667%; top: 2.1978%; width: 66.6667%; height: 65.9341%; display: block; opacity: 0; transition: opacity 0.6s ease"></canvas>
-<img src="assets/images/mte-wordmark-violet.svg" alt="" aria-hidden="true" style="position: absolute; left: 2.5556%; top: 63.7363%; width: 94.8889%; height: 42.0879%; display: block">
-</div>
-<p style="margin: 0; max-width: 640px; font-size: 22px; line-height: 1.45">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.</p>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px">
-<a class="btn" href="https://time.solidarity.quest/" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; border-radius: 999px; background: #8549C2; color: #ECE8DD; text-decoration: none; font-weight: 600; font-size: 16px">Open the wiki</a>
-<span style="font-size: 15px; font-weight: 500">transmediale 2027 · Berlin</span>
-</div>
-</section>
+  <main id="main">
 
-<!-- ============ TRANSMEDIALE 2027: the six Lab activations (edit dates, times, rooms here) ============ -->
-<section id="festival" style="border-top: 1.5px solid #8549C2">
-<div style="max-width: 1280px; margin: 0 auto; padding: 96px 40px; display: flex; flex-direction: column; gap: 40px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px">
-<h2 style="margin: 0; font-family: 'MTE Moonlight', sans-serif; font-weight: 400; font-size: 56px; line-height: 1; color: #8549C2; text-transform: uppercase">transmediale 2027</h2>
-<a href="https://transmediale.de/en/programme/solidarity-economies-lab" style="font-size: 15px; font-weight: 500">Programme ↗</a>
-</div>
-<ul style="list-style: none; margin: 0; padding: 0; border-top: 1px solid #8549C2">
-<li style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid #8549C2">
-<span style="font-weight: 500">Fri 29 Jan</span>
-<span>16:00–18:00</span>
-<span style="font-size: 22px; font-weight: 600; color: #8549C2">Moonlight Time Bureau</span>
-<span>silent green · transmediale studio</span>
-</li>
-<li style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid #8549C2">
-<span style="font-weight: 500">Fri 29 Jan</span>
-<span>20:00–21:00</span>
-<span style="font-size: 22px; font-weight: 600; color: #8549C2">Moonlight Dating Pool</span>
-<span>silent green · Cinema Room</span>
-</li>
-<li style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid #8549C2">
-<span style="font-weight: 500">Sat 30 Jan</span>
-<span>16:00–18:00</span>
-<span style="font-size: 22px; font-weight: 600; color: #8549C2">Moonlight Time Bureau 2</span>
-<span>silent green · Cinema Room</span>
-</li>
-<li style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid #8549C2">
-<span style="font-weight: 500">Sat 30 Jan</span>
-<span>20:00–21:30</span>
-<span style="font-size: 22px; font-weight: 600; color: #8549C2">Moonlight Dating Pool 2</span>
-<span>silent green · Cinema Room</span>
-</li>
-<li style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid #8549C2">
-<span style="font-weight: 500">Sun 31 Jan</span>
-<span>13:00–15:00</span>
-<span style="font-size: 22px; font-weight: 600; color: #8549C2">Moonlight Time Bureau 3</span>
-<span>silent green · transmediale studio</span>
-</li>
-<li style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid #8549C2">
-<span style="font-weight: 500">Sun 31 Jan</span>
-<span>20:00–21:00</span>
-<span style="font-size: 22px; font-weight: 600; color: #8549C2">Moonlight Dating Pool 3</span>
-<span>silent green · Cinema Room</span>
-</li>
-</ul>
-</div>
-</section>
+    <!-- ============ HERO: orbit, wordmark, intro line, wiki button ============ -->
+    <section id="top" class="hero container">
+      <h1 class="visually-hidden">Moonlight Time Exchange</h1>
+      <figure class="hero__mark" role="img" aria-label="Moonlight Time Exchange logo: the orbit of the Moon above the wordmark">
+        <img class="hero__orbit" id="orbit-still" src="assets/images/orbit-still.png" alt="">
+        <canvas class="hero__orbit hero__orbit--live" id="orbit-live"></canvas>
+        <img class="hero__wordmark" src="assets/images/mte-wordmark-violet.svg" alt="">
+      </figure>
+      <p class="hero__intro">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.</p>
+      <div class="hero__actions">
+        <a class="button" href="https://time.solidarity.quest/">Open the wiki</a>
+        <span class="meta">transmediale 2027 · Berlin</span>
+      </div>
+    </section>
 
-<!-- ============ HOW IT WORKS: three steps ============ -->
-<section id="how" style="border-top: 1.5px solid #8549C2">
-<div style="max-width: 1280px; margin: 0 auto; padding: 96px 40px; display: flex; flex-direction: column; gap: 56px">
-<h2 style="margin: 0; font-family: 'MTE Moonlight', sans-serif; font-weight: 400; font-size: 56px; line-height: 1; color: #8549C2; text-transform: uppercase">How it works</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 48px">
-<div style="display: flex; flex-direction: column; gap: 16px">
-<span style="font-family: 'MTE Moonlight Contour', sans-serif; font-size: 96px; line-height: 1; color: #8549C2; text-transform: uppercase">01</span>
-<h3 style="margin: 0; font-size: 24px; font-weight: 600">Lorem ipsum</h3>
-<p style="margin: 0">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: 16px">
-<span style="font-family: 'MTE Moonlight Contour', sans-serif; font-size: 96px; line-height: 1; color: #8549C2; text-transform: uppercase">02</span>
-<h3 style="margin: 0; font-size: 24px; font-weight: 600">Dolor sit amet</h3>
-<p style="margin: 0">Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur.</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: 16px">
-<span style="font-family: 'MTE Moonlight Contour', sans-serif; font-size: 96px; line-height: 1; color: #8549C2; text-transform: uppercase">03</span>
-<h3 style="margin: 0; font-size: 24px; font-weight: 600">Consectetur</h3>
-<p style="margin: 0">Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.</p>
-</div>
-</div>
-</div>
-</section>
+    <!-- ============ TRANSMEDIALE 2027: the six Lab activations (edit dates, times, rooms here) ============ -->
+    <section id="programme" class="section programme" aria-labelledby="programme-title">
+      <div class="section__inner container">
+        <div class="section__header">
+          <h2 class="section__title" id="programme-title">transmediale 2027</h2>
+          <a class="meta" href="https://transmediale.de/en/programme/solidarity-economies-lab">Programme ↗</a>
+        </div>
+        <ul class="programme__list">
+          <li class="programme__item">
+            <time class="programme__date" datetime="2027-01-29">Fri 29 Jan</time>
+            <span class="programme__time">16:00–18:00</span>
+            <span class="programme__title">Moonlight Time Bureau</span>
+            <span class="programme__venue">silent green · transmediale studio</span>
+          </li>
+          <li class="programme__item">
+            <time class="programme__date" datetime="2027-01-29">Fri 29 Jan</time>
+            <span class="programme__time">20:00–21:00</span>
+            <span class="programme__title">Moonlight Dating Pool</span>
+            <span class="programme__venue">silent green · Cinema Room</span>
+          </li>
+          <li class="programme__item">
+            <time class="programme__date" datetime="2027-01-30">Sat 30 Jan</time>
+            <span class="programme__time">16:00–18:00</span>
+            <span class="programme__title">Moonlight Time Bureau 2</span>
+            <span class="programme__venue">silent green · Cinema Room</span>
+          </li>
+          <li class="programme__item">
+            <time class="programme__date" datetime="2027-01-30">Sat 30 Jan</time>
+            <span class="programme__time">20:00–21:30</span>
+            <span class="programme__title">Moonlight Dating Pool 2</span>
+            <span class="programme__venue">silent green · Cinema Room</span>
+          </li>
+          <li class="programme__item">
+            <time class="programme__date" datetime="2027-01-31">Sun 31 Jan</time>
+            <span class="programme__time">13:00–15:00</span>
+            <span class="programme__title">Moonlight Time Bureau 3</span>
+            <span class="programme__venue">silent green · transmediale studio</span>
+          </li>
+          <li class="programme__item">
+            <time class="programme__date" datetime="2027-01-31">Sun 31 Jan</time>
+            <span class="programme__time">20:00–21:00</span>
+            <span class="programme__title">Moonlight Dating Pool 3</span>
+            <span class="programme__venue">silent green · Cinema Room</span>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-<!-- ============ MEMBERSHIP: card and member orbits ============ -->
-<section id="membership" style="border-top: 1.5px solid #8549C2">
-<div style="max-width: 1280px; margin: 0 auto; padding: 96px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 64px">
-<div style="flex: 1 1 520px; min-width: 0; max-width: 620px">
-<div style="aspect-ratio: 85.6 / 54; border: 2px solid #8549C2; border-radius: 14px; padding: 6% 6.5%; box-sizing: border-box; display: flex; justify-content: space-between; gap: 4%; position: relative">
-<div style="display: flex; flex-direction: column; justify-content: space-between; flex: 1 1 auto; min-width: 0">
-<span style="font-family: 'MTE Moonlight', sans-serif; font-size: 22px; line-height: 1.05; color: #8549C2; text-transform: uppercase">Moonlight<br>Time Exchange</span>
-<div style="display: flex; flex-direction: column; gap: 14px; font-size: 13px">
-<div style="border-bottom: 1px solid #8549C2; padding-bottom: 4px; display: flex; justify-content: space-between; gap: 12px"><span style="color: #8549C2; font-weight: 500">Name</span><span>Lorem Ipsum</span></div>
-<div style="border-bottom: 1px solid #8549C2; padding-bottom: 4px; display: flex; justify-content: space-between; gap: 12px"><span style="color: #8549C2; font-weight: 500">Since</span><span>00.00.0000</span></div>
-</div>
-</div>
-<img src="assets/images/member-orbit.png" alt="Member orbit symbol" style="width: 42%; height: auto; align-self: center; flex: 0 0 auto">
-<span style="position: absolute; right: 8%; bottom: 9%; transform: rotate(-8deg); border: 2px solid #8549C2; border-radius: 6px; padding: 2px 10px; font-family: 'MTE Moonlight', sans-serif; font-size: 16px; color: #8549C2; text-transform: uppercase">Lorem</span>
-</div>
-</div>
-<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
-<h2 style="margin: 0; font-family: 'MTE Moonlight', sans-serif; font-weight: 400; font-size: 56px; line-height: 1; color: #8549C2; text-transform: uppercase">Membership</h2>
-<p style="margin: 0">Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur.</p>
-<div style="display: flex; gap: 20px; align-items: center">
-<img src="assets/images/member-orbit.png" alt="" aria-hidden="true" style="width: 88px; height: auto">
-<img src="assets/images/member-orbit.png" alt="" aria-hidden="true" style="width: 88px; height: auto; transform: rotate(118deg)">
-<img src="assets/images/member-orbit.png" alt="" aria-hidden="true" style="width: 88px; height: auto; transform: rotate(236deg) scaleX(-1)">
-</div>
-</div>
-</div>
-</section>
+    <!-- ============ HOW IT WORKS: three steps ============ -->
+    <section id="how" class="section" aria-labelledby="how-title">
+      <div class="section__inner container">
+        <h2 class="section__title" id="how-title">How it works</h2>
+        <ol class="steps">
+          <li class="step">
+            <span class="step__number" aria-hidden="true">01</span>
+            <h3 class="step__title">Lorem ipsum</h3>
+            <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>
+          </li>
+          <li class="step">
+            <span class="step__number" aria-hidden="true">02</span>
+            <h3 class="step__title">Dolor sit amet</h3>
+            <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur.</p>
+          </li>
+          <li class="step">
+            <span class="step__number" aria-hidden="true">03</span>
+            <h3 class="step__title">Consectetur</h3>
+            <p>Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
 
-<!-- ============ POSTERS: the 17 posters in assets/posters ============ -->
-<section id="posters" style="border-top: 1.5px solid #8549C2">
-<div style="max-width: 1280px; margin: 0 auto; padding: 96px 40px; display: flex; flex-direction: column; gap: 56px">
-<h2 style="margin: 0; font-family: 'MTE Moonlight', sans-serif; font-weight: 400; font-size: 56px; line-height: 1; color: #8549C2; text-transform: uppercase">Posters</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 20px; align-items: start">
-<img src="assets/posters/mte-poster-01-aion-prague.jpg" alt="Poster: Aion and the Prague orloj" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-02-ledger.jpg" alt="Poster: ledger" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-03-thoth-seshat.jpg" alt="Poster: Thoth and Seshat" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-04-sunstone-cuckoo.jpg" alt="Poster: sunstone and cuckoo clock" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-05-thoth-seshat-astrolabe.jpg" alt="Poster: Thoth, Seshat and astrolabe" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-06-hourglass-sunstone.jpg" alt="Poster: hourglass and sunstone" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-07-aion-ouroboros.jpg" alt="Poster: Aion and ouroboros" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-08-ledger-night.jpg" alt="Poster: ledger, night" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-09-orbit-ledger.jpg" alt="Poster: orbit and ledger" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-10-globes.jpg" alt="Poster: globes" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-11-stars-thoth-seshat-night.jpg" alt="Poster: stars, Thoth and Seshat, night" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-12-ledger-thoth-seshat.jpg" alt="Poster: ledger, Thoth and Seshat" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-13-ledger-hourglass.jpg" alt="Poster: ledger and hourglass" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-14-orbit-cuckoo.jpg" alt="Poster: orbit and cuckoo clock" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-15-stars-aion-night.jpg" alt="Poster: stars and Aion, night" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-16-pentacles-ledger.jpg" alt="Poster: Six of Pentacles and ledger" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-<img src="assets/posters/mte-poster-17-globes-sunstone-acid.jpg" alt="Poster: globes and sunstone, acid" loading="lazy" style="width: 100%; height: auto; aspect-ratio: 4 / 5; display: block">
-</div>
-</div>
-</section>
+    <!-- ============ MEMBERSHIP: card and member orbits ============ -->
+    <section id="membership" class="section membership" aria-labelledby="membership-title">
+      <div class="section__inner container">
+        <div class="membership__card">
+          <div class="member-card">
+            <div class="member-card__body">
+              <p class="member-card__title">Moonlight<br>Time Exchange</p>
+              <dl class="member-card__fields">
+                <div class="member-card__field"><dt>Name</dt><dd>Lorem Ipsum</dd></div>
+                <div class="member-card__field"><dt>Since</dt><dd>00.00.0000</dd></div>
+              </dl>
+            </div>
+            <img class="member-card__orbit" src="assets/images/member-orbit.png" alt="Member orbit symbol">
+            <span class="member-card__stamp">Lorem</span>
+          </div>
+        </div>
+        <div class="membership__text">
+          <h2 class="section__title" id="membership-title">Membership</h2>
+          <p>Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur.</p>
+          <div class="member-orbits" aria-hidden="true">
+            <img src="assets/images/member-orbit.png" alt="">
+            <img src="assets/images/member-orbit.png" alt="">
+            <img src="assets/images/member-orbit.png" alt="">
+          </div>
+        </div>
+      </div>
+    </section>
 
-<!-- ============ THE LAB: description, participants, leads ============ -->
-<section id="lab" style="border-top: 1.5px solid #8549C2">
-<div style="max-width: 1280px; margin: 0 auto; padding: 96px 40px 120px; display: flex; flex-wrap: wrap; gap: 64px">
-<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
-<h2 style="margin: 0; font-family: 'MTE Moonlight', sans-serif; font-weight: 400; font-size: 56px; line-height: 1; color: #8549C2; text-transform: uppercase">The Lab</h2>
-<p style="margin: 0; max-width: 560px">Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat.</p>
-<p style="margin: 0; font-size: 15px; font-weight: 500">Solidarity Economies Lab · Lattice Labs · transmediale 2027</p>
-</div>
-<div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 40px">
-<div>
-<p style="margin: 0 0 4px; font-size: 15px; font-weight: 500; color: #8549C2">Participants</p>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-size: 24px; font-weight: 500">
-<li style="padding: 14px 0; border-bottom: 1px solid #8549C2">Anna Maria Sikorska</li>
-<li style="padding: 14px 0; border-bottom: 1px solid #8549C2">Elli Kuruş</li>
-<li style="padding: 14px 0; border-bottom: 1px solid #8549C2">Kübra Aycan Gelekçi</li>
-<li style="padding: 14px 0; border-bottom: 1px solid #8549C2">Alessandro Y. Longo</li>
-<li style="padding: 14px 0; border-bottom: 1px solid #8549C2">Berta Galofré Pons</li>
-</ul>
-</div>
-<div>
-<p style="margin: 0 0 4px; font-size: 15px; font-weight: 500; color: #8549C2">Led by</p>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-size: 24px; font-weight: 500">
-<li style="padding: 14px 0; border-bottom: 1px solid #8549C2">Sepp Eckenhaussen</li>
-<li style="padding: 14px 0; border-bottom: 1px solid #8549C2">Geert Lovink</li>
-</ul>
-</div>
-</div>
-</div>
-</section>
+    <!-- ============ POSTERS: the 17 posters in assets/posters ============ -->
+    <section id="posters" class="section" aria-labelledby="posters-title">
+      <div class="section__inner container">
+        <h2 class="section__title" id="posters-title">Posters</h2>
+        <div class="poster-grid">
+          <img src="assets/posters/mte-poster-01-aion-prague.jpg" alt="Poster: Aion and the Prague orloj" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-02-ledger.jpg" alt="Poster: ledger" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-03-thoth-seshat.jpg" alt="Poster: Thoth and Seshat" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-04-sunstone-cuckoo.jpg" alt="Poster: sunstone and cuckoo clock" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-05-thoth-seshat-astrolabe.jpg" alt="Poster: Thoth, Seshat and astrolabe" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-06-hourglass-sunstone.jpg" alt="Poster: hourglass and sunstone" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-07-aion-ouroboros.jpg" alt="Poster: Aion and ouroboros" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-08-ledger-night.jpg" alt="Poster: ledger, night" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-09-orbit-ledger.jpg" alt="Poster: orbit and ledger" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-10-globes.jpg" alt="Poster: globes" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-11-stars-thoth-seshat-night.jpg" alt="Poster: stars, Thoth and Seshat, night" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-12-ledger-thoth-seshat.jpg" alt="Poster: ledger, Thoth and Seshat" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-13-ledger-hourglass.jpg" alt="Poster: ledger and hourglass" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-14-orbit-cuckoo.jpg" alt="Poster: orbit and cuckoo clock" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-15-stars-aion-night.jpg" alt="Poster: stars and Aion, night" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-16-pentacles-ledger.jpg" alt="Poster: Six of Pentacles and ledger" width="640" height="800" loading="lazy">
+          <img src="assets/posters/mte-poster-17-globes-sunstone-acid.jpg" alt="Poster: globes and sunstone, acid" width="640" height="800" loading="lazy">
+        </div>
+      </div>
+    </section>
 
-</div>
-<script src="js/moonlight-orbit.js"></script>
+    <!-- ============ THE LAB: description, participants, leads ============ -->
+    <section id="lab" class="section lab" aria-labelledby="lab-title">
+      <div class="section__inner container">
+        <div class="lab__about">
+          <h2 class="section__title" id="lab-title">The Lab</h2>
+          <p>Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat.</p>
+          <p class="meta">Solidarity Economies Lab · Lattice Labs · transmediale 2027</p>
+        </div>
+        <div class="lab__people">
+          <div>
+            <h3 class="people__label meta">Participants</h3>
+            <ul class="people__list">
+              <li>Anna Maria Sikorska</li>
+              <li>Elli Kuruş</li>
+              <li>Kübra Aycan Gelekçi</li>
+              <li>Alessandro Y. Longo</li>
+              <li>Berta Galofré Pons</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="people__label meta">Led by</h3>
+            <ul class="people__list">
+              <li>Sepp Eckenhaussen</li>
+              <li>Geert Lovink</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
 </body>
 </html>
